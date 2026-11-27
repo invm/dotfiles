@@ -29,9 +29,13 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
 ## Before any work
 
 1. Read the map with its comments (earlier decisions and reports), every
-   ticket on it, and the repo's CLAUDE.md. Build the dependency order. Before you mark two tickets parallel, grep for code both
-   will touch (shared components, helpers, formatters). Overlap makes them
-   sequential.
+   ticket on it, and the repo's CLAUDE.md. Write a dependency table on the
+   map issue: `ticket | blocked by | reason (receipt)`. A ticket is blocked
+   only by a named ticket: one it builds on, or one that touches the same code
+   (grep for shared components, helpers, formatters; the receipt is the
+   `file:line` both touch). An empty "blocked by" means the ticket starts in
+   the first round, up to the slot limits under "Models and load", and is
+   never queued behind another ticket's CI or merge.
 2. Standing approvals, never asked, valid for this map and tickets added to it
    later:
    - merge flow: push, PR with `Closes #n`, wait for CI, squash-merge
@@ -69,6 +73,8 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    each for `## Decisions`, `## Leftovers`, `## Held` and `## Timing log`.
    "On the map issue" in this skill means in these sections. A closed issue is
    read from its body; a long thread is not read at all.
+   The dependency table from step 1 lives under `## Dependencies`; update it
+   when a ticket is added or a blocker merges.
    - Only you edit an issue body. Fetch it again right before each edit: the
      edit replaces the whole body, and the owner may have ticked a box since.
    - An issue gets two kinds of comment from you: one line per merged PR (the
