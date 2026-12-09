@@ -16,11 +16,12 @@ INVOKED = re.compile(r'<command-name>/trailblazer|"skill": ?"trailblazer"')
 CI_WATCH = re.compile(r"gh (pr checks|run watch)")
 KINDS = (
     ("verify", re.compile(r"qa|verif|real run|smoke|e2e|screenshot|ui.review")),
+    ("review", re.compile(r"code.review|review round")),
     ("fix", re.compile(r"\bfix|rework|address|follow.?up")),
     ("lookup", re.compile(r"look|find|where|read|check|investigat|explore|triage|diagnos|review|ruling|audit|pathfinder")),
     ("build", re.compile(r"build|implement|contract|#\d+|add|remove|refactor|migrat")),
 )
-KIND_NAMES = ("build", "fix", "verify", "lookup", "other")
+KIND_NAMES = ("build", "fix", "verify", "review", "lookup", "other")
 COLUMNS = "session   start        span  agents-on  your-answer   rest | rounds  median    p90  at-once | merges  h/merge  rounds/merge  fix/build  questions  ci-watch"
 
 

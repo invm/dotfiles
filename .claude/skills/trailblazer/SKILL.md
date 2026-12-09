@@ -166,7 +166,14 @@ the status under "Done": merge, rebuild as written, or drop.
      domain. A failure goes back as a fix round to the agent that owns the
      failing path.
    Every build report lists what it did not verify.
-3. **Your review.** Read the diff against the review checklist below: each
+3. **Review round.** A separate Sonnet agent, never the builder, runs the
+   `code-review` skill on the ticket's diff against the ticket's acceptance
+   items. Brief it with the ticket link, the merge-base and the repo's
+   standards files. Findings go back in a fix round to the agent of the domain
+   they touch. Skip it for a tiny ticket: a docs-only or config-only diff, or
+   under about 30 changed lines. State the skip in the status.
+
+   **Your review.** Read the diff against the review checklist below: each
    point is either justified in the PR body or goes back in a fix round. Then
    **re-run one claim yourself**: the test command, the curl, the plan. An
    agent's report is a claim; your re-run is the receipt.
@@ -334,8 +341,8 @@ Gates apply only to improvements outside the feature area the map works on.
 
 ## Every brief contains
 
-- The agent description starts with the round kind: `Build`, `Fix`, `Verify`,
-  `Lookup` or `Contract`, then the ticket. `stats.py` counts rounds by it.
+- The agent description starts with the round kind: `Build`, `Fix`, `Review`,
+  `Verify`, `Lookup` or `Contract`, then the ticket. `stats.py` counts rounds by it.
 - The ticket link, the files to read first, and what is already ruled out.
 - Setup the fresh worktree needs, as commands.
 - The skills to use, by name.
