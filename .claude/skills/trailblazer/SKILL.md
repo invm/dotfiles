@@ -29,13 +29,18 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
 ## Before any work
 
 1. Read the map with its comments (earlier decisions and reports), every
-   ticket on it, and the repo's CLAUDE.md. Write a dependency table on the
+   ticket on it, the repo's CLAUDE.md, and the owner rulings file when
+   CLAUDE.md names one. A finding, objection or default that contradicts a
+   ruling is dropped, never asked. Write a dependency table on the
    map issue: `ticket | blocked by | reason (receipt)`. A ticket is blocked
    only by a named ticket: one it builds on, or one that touches the same code
    (grep for shared components, helpers, formatters; the receipt is the
    `file:line` both touch). An empty "blocked by" means the ticket starts in
    the first round, up to the slot limits under "Models and load", and is
-   never queued behind another ticket's CI or merge.
+   never queued behind another ticket's CI or merge. Shared generated files
+   (translation catalogs, lockfiles): one ticket owns them and merges last, or
+   the repo's merge driver regenerates them. Other tickets ask for catalog keys
+   in their report.
 2. Standing approvals, never asked, valid for this map and tickets added to it
    later:
    - merge flow: push, PR with `Closes #n`, wait for CI, squash-merge
@@ -57,6 +62,11 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    (publishing, a new credential, another repository, an environment outside
    the standing approvals), a cost above the default, or marked in a ticket as
    the owner's decision. One batch. When nothing qualifies, ask nothing.
+   At most three questions, one line each, answerable yes or no:
+   `<decision>? Recommend X because Y.` Never ask
+   what the code or the user's setup already answers. Never offer an option the
+   user would obviously reject, such as a half-removal that keeps part of a
+   feature.
 4. **Access check**, once, for the whole map. List what every ticket's build
    and verification will need: sign-in on each environment, API keys and
    tokens, the browser tool, the container runtime, third-party dashboards,
@@ -65,7 +75,8 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    and its environment check script if it has one. Then post one message: the
    answers and defaults you resolved, and the list of what only the user can
    do, each with the ticket it blocks. Start work without waiting for a reply.
-5. After that, do not stop to ask. For any decision the tickets leave open, take
+5. After the access check, never stop to ask; questions go in the final status
+   under "Done". For any decision the tickets leave open, take
    the simplest default that follows how the codebase already does it, record it under "Decisions" on the map issue and
    in the PR body, and move on.
 6. The map issue is the session's memory, and the memory lives in its body.
@@ -218,9 +229,11 @@ the status under "Done": merge, rebuild as written, or drop.
    Then push and open the PR. Post the ticket's report files on it as
    comments, in round order, and delete each file once its comment is up.
    Later rounds comment on the PR directly. CI green, merge, confirm the
-   issue closed, comment the one merge line on the issue, delete the
-   worktree, the local and remote branches, and the ticket's report
-   directory.
+   issue closed, comment the one merge line on the issue. Check the map issue
+   is still open (`gh issue view <map> --json state`) and reopen it if not; a
+   single ticket's own merge closes it. Delete the worktree, the local branch,
+   the remote branch (`git push origin --delete <branch>`) and the ticket's
+   report directory.
 
 ## Before every round
 
@@ -247,6 +260,13 @@ wrong is the right one.
 | UI | The changed screens measured in a headless browser, see below | screenshot grid and measurements |
 | Infrastructure, runtime | Real run on the allowed environment, plus the deploy path | run output, plan output |
 
+The ladder is binding: a ticket gets its row's check, never a heavier one.
+Copy, CSS, cosmetic or docs: a local screenshot or unit test, never a wait for
+a staging release or a seed. Server: one real call, not a release or the
+end-to-end suite. Past overruns: a full staging release to check one field
+error, a seed plus owner approval to check CLI copy, a 250-test end-to-end run
+for plural nits.
+
 After any deploy, call the public routes the deploy exposes and read what they
 return to an anonymous caller.
 
@@ -257,6 +277,9 @@ return to an anonymous caller.
   user journey, run only the specs for that area, once, at the end of the
   ticket. The full suite runs at most once per map, before the last merge, and
   only if the map changed shared code such as auth, routing or layout.
+- **Validation and permission changes run wider.** A fix that changes input
+  checks or permissions runs the end-to-end specs of every area that uses them
+  before it merges, not only its own area.
 - **Extend an existing test before writing a new one.** Find the test file or
   spec that already covers the area and add the case or assertion there.
 - **Every failure is a bug until proven otherwise.** Blaming load, seed data,
@@ -345,6 +368,12 @@ Gates apply only to improvements outside the feature area the map works on.
   `Verify`, `Lookup` or `Contract`, then the ticket. `stats.py` counts rounds by it.
 - The ticket link, the files to read first, and what is already ruled out.
 - Setup the fresh worktree needs, as commands.
+- Tool rules: read a file before you Edit or Write it; no heredoc scripts;
+  `sed` is macOS BSD `sed`.
+- Commits never close the map issue: no `Closes`, `Fixes` or `Resolves` on
+  `#<map>`; name only the ticket number.
+- Shared generated files (lockfile, translation catalogs): edit one only when
+  the brief names you its owner; otherwise ask for the change in your report.
 - The skills to use, by name.
 - Acceptance items, each needing a named test or a receipt.
 - Ownership: the ticket's Fit section, and the rule behind it. Search for
@@ -394,6 +423,7 @@ act (yes or no). Name things by what the user sees, not by internal names; a
 ticket number, version or measured number comes with what it means.
 Post a short status after every round without being asked, leading with the
 result, and every 20 minutes while a round is still running. Answer the user's questions before continuing.
+Every question follows the format in "Before any work", step 3.
 
 ## Rules for you
 
@@ -411,7 +441,10 @@ result, and every 20 minutes while a round is still running. Answer the user's q
 
 ## Done
 
-When the map's goal is met, finish the tickets in flight, then post a status:
+When the map's goal is met, finish the tickets in flight. Then run one staging
+release after the last merge and replay each finding's `Repro` line from the
+map against staging, a receipt per line; a failed replay reopens its ticket.
+Then post a status:
 goal met, each open ticket with a recommendation (build, list, drop), and the
 held list as one batch of decisions, each with its PR and your recommendation. Wait
 for the user before starting more.
@@ -431,8 +464,9 @@ other environments still need; what was not verified; incidents; every
 leftover with its fate (fixed in PR #n, ticket #n, needs your decision); every
 place the build departed from a ticket as written, and why; open
 decisions; cost; time from the timing log (total, per ticket, and the sum per
-"waited on" reason); confirmation that worktrees, branches, report
-directories, temp files and test resources are gone.
+"waited on" reason); confirmation that worktrees, report directories,
+temp files and test resources are gone, and that each branch is gone
+(`git ls-remote --heads origin <branch>` returns nothing).
 
 When the user asks how fast past runs were, run `stats.py` from this skill's
 directory inside the project: one row per past run, read from the session

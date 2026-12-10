@@ -104,6 +104,10 @@
           {
             "type": "command",
             "command": "~/dotfiles/.claude/hooks/require-issue-label.sh"
+          },
+          {
+            "type": "command",
+            "command": "~/dotfiles/.claude/hooks/block-map-close.sh"
           }
         ]
       }

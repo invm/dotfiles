@@ -14,8 +14,9 @@ say so and stop.
 
 ## 1. Read
 
-The ticket with its comments, the issues it links, the repo's CLAUDE.md, and
-the code it names. A request in words with no issue: search the tracker for an
+The ticket with its comments, the issues it links, the repo's CLAUDE.md, the
+owner rulings file when CLAUDE.md names one, and the code it names. A finding,
+objection or default that contradicts a ruling is dropped, never asked. A request in words with no issue: search the tracker for an
 existing issue first, create one only when none exists.
 
 ## 2. Challenge
@@ -24,16 +25,19 @@ You maintain this codebase after the ticket merges. Before shaping, judge the
 ticket as its maintainer, from the code you read.
 
 Run the challenge as one subagent on the strongest model available (Opus or
-above), whatever model the session runs. Brief it with the ticket and the
-files to read, never with your own opinion of the ticket. It returns
+above), whatever model the session runs. Brief it with the ticket, the
+files to read and the rulings file, never with your own opinion of the ticket. It returns
 objections, each with its receipt and alternative, or none.
 
 | Question | Object when |
 |---|---|
 | Does it need to exist? | The code or a setting already does it, or the need is speculative |
 | Is it the root? | The ticket names a symptom and the cause sits elsewhere, or sibling code paths carry the same fault |
+| Is it the class? | Grep finds siblings of the fault: the same schema, message, check or label on other surfaces (UI, API, MCP, CLI, email, webhook). A UI-only fix for input an API also accepts is an objection by default |
 | Does it fit? | It adds a second way to do what the codebase already does one way, or a special case for one caller where a general change costs the same |
 | What does it leave behind? | It replaces code without deleting it, or adds a dependency, flag or abstraction with one user |
+
+Every sibling the grep finds becomes an acceptance item.
 
 Object only when your alternative changes what gets built. An objection
 carries a receipt (`file:line` or a command with its output) and the
@@ -52,6 +56,8 @@ reuse, which pattern to follow) is not an objection: write it under Fit.
 | A decision with nothing to build until the owner makes it | Not ready. Write the decision and its options on the issue, tell the user, stop |
 
 Split by area, never by size. A long checklist in one area stays one ticket.
+A map that already groups its items by area, each group naming its check: run
+the challenge and fill the missing sections only. Do not regroup.
 
 ## 4. Resolve
 
@@ -63,11 +69,14 @@ Decisions as a default.
 Gather evidence before any question reaches the user: read the callers, run
 the command, check the history (`git log`, the linked issues). A question
 arrives with what you checked and what you found. An objection whose receipt
-you cannot reproduce is dropped, not asked.
+you cannot reproduce is dropped, not asked. So is one that contradicts an
+owner ruling.
 
 Ask the user only your objections from step 2 and what is irreversible, outward-facing, removes behavior a
-user can see, or is the owner's call (wording, pricing, scope). One batch,
-each question with your recommendation first. Nothing qualifies: ask nothing.
+user can see, or is the owner's call (wording, pricing, scope). One batch of
+at most three questions, one line each, answerable yes or no:
+`<decision>? Recommend X because Y.` Rank by consequence; the rest become
+defaults under Decisions. Never ask what the code or the user's setup already answers. Never offer an option the user would obviously reject, such as a half-removal that keeps part of a feature. Nothing qualifies: ask nothing.
 
 When the real cost dwarfs the ask (a new dependency, a schema change, a
 third-party patch, new credentials), write the cost on the issue and ask
