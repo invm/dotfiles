@@ -441,10 +441,11 @@ Every question follows the format in "Before any work", step 3.
 
 ## Done
 
-When the map's goal is met, finish the tickets in flight. Then run one staging
-release after the last merge and replay each finding's `Repro` line from the
-map against staging, a receipt per line; a failed replay reopens its ticket.
-Then post a status:
+When the map's goal is met, finish the tickets in flight. A map of only small
+UI, copy, CSS, docs or config tickets ends at the last merge: no staging
+release, no real run. Any other map gets one staging release after the last
+merge: replay each finding's `Repro` line from the map against staging, a
+receipt per line; a failed replay reopens its ticket. Then post a status:
 goal met, each open ticket with a recommendation (build, list, drop), and the
 held list as one batch of decisions, each with its PR and your recommendation. Wait
 for the user before starting more.
