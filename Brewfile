@@ -28,6 +28,16 @@ brew "tree"
 brew "htop"
 brew "btop"
 brew "dust"
-brew "tldr"
 brew "scc"
 brew "lazygit"
+
+# apps
+cask "karabiner-elements"
+cask "rectangle"
+cask "raycast"
+cask "thebrowsercompany-dia"
+cask "vorssaint"
+cask "openvpn-connect"
+
+# dev
+brew "gh"
