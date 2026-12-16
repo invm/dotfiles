@@ -197,7 +197,7 @@ def main():
         "agent time by round: " + ", ".join(f"{name} {100 * seconds[name] / agent_seconds:.0f}% ({count[name]})" for name in KIND_NAMES) + "\n"
         f"fix rounds per build round: {count['fix'] / max(count['build'], 1):.2f}\n"
         "round kind = first word of the agent description, else keywords in it\n"
-        "rest = dispatcher work plus idle time the session file does not explain; the timing log on the map issue splits it"
+        "rest = dispatcher work plus idle time the session file does not explain; the timing log in the git directory splits it while the map is open"
     )
 
 

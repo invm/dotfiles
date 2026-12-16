@@ -12,7 +12,7 @@ the user can make blocks it.
 
 **A single ticket is its own map.** The issue is both the map and its one
 ticket: its checkboxes are the acceptance items, it gets one PR, and its
-body holds the decisions, leftovers and timing log. Never split it into
+body holds the decisions and leftovers. Never split it into
 child tickets. The merge closes it, and the final report follows as a comment.
 
 **First, run the pathfinder skill on the argument.** It returns at once when
@@ -81,7 +81,10 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    in the PR body, and move on.
 6. The map issue is the session's memory, and the memory lives in its body.
    After every round, update the body in place: ticket status, and one section
-   each for `## Decisions`, `## Leftovers`, `## Held` and `## Timing log`.
+   each for `## Decisions`, `## Leftovers` and `## Held`.
+   The body states only what is true now. When a fact, decision or contract
+   changes, replace the old text; never leave it above its correction, and
+   never append a dated update.
    "On the map issue" in this skill means in these sections. A closed issue is
    read from its body; a long thread is not read at all.
    The dependency table from step 1 lives under `## Dependencies`; update it
@@ -102,7 +105,9 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    round, `<nn>-<round kind>.md`. Git never tracks it, every worktree of the
    repo shares it, and it survives a restart. You create it and name the file
    in each brief.
-8. Keep a **timing log** on the map issue, one line when each round ends:
+8. Keep a **timing log** in
+   `$(git rev-parse --git-common-dir)/trailblazer/timing-<map>.md`, never on
+   an issue, one line when each round ends:
    `ticket | round | start | end | waited on`. Start and end come from `date`,
    never from memory. "Waited on" names what held the ticket before the round
    started: nothing, CI, an agent, the user's answer, a blocker.
@@ -176,12 +181,18 @@ the status under "Done": merge, rebuild as written, or drop.
      the touched tests on the combined tree, then commit, one commit per
      domain. A failure goes back as a fix round to the agent that owns the
      failing path.
+     Run the repo's typecheck and, when it has translations, its catalog
+     check on the combined tree too. All of these pass before the review round.
    Every build report lists what it did not verify.
 3. **Review round.** A separate Sonnet agent, never the builder, runs the
    `code-review` skill on the ticket's diff against the ticket's acceptance
    items. Brief it with the ticket link, the merge-base and the repo's
-   standards files. Findings go back in a fix round to the agent of the domain
-   they touch. Skip it for a tiny ticket: a docs-only or config-only diff, or
+   standards files. When the ticket has a contract, the reviewer first checks
+   the contract against the ticket's goal and acceptance items and against the
+   callers that exist today, then the code against the contract. Code that
+   departs from a wrong contract is not the finding; the contract is. Correct
+   the contract in the ticket's body before the fix round. Findings go back in
+   a fix round to the agent of the domain they touch. Skip it for a tiny ticket: a docs-only or config-only diff, or
    under about 30 changed lines. State the skip in the status.
 
    **Your review.** Read the diff against the review checklist below: each
@@ -226,6 +237,11 @@ the status under "Done": merge, rebuild as written, or drop.
    screenshots (see "UI tickets"), every leftover from this
    ticket has a fate, and nothing that outlives the ticket exists only in a
    report or a comment: open leftovers and decisions are in an issue body.
+   Every **gotcha** the reports name (a constraint or trap the code does not
+   show, that a later editor would break) has a home in the repo, in this
+   order: a test that fails when it is broken, the repo's docs, or a one-line
+   code comment with the reason. A gotcha without a home goes back in a fix
+   round.
    Then push and open the PR. Post the ticket's report files on it as
    comments, in round order, and delete each file once its comment is up.
    Later rounds comment on the PR directly. CI green, merge, confirm the
@@ -405,14 +421,19 @@ Gates apply only to improvements outside the feature area the map works on.
   files you touched; the brief names who starts the worktree's dev server.
 - The real-run budget, and the rule to reuse existing runs and data first.
 - For cloud mechanics: look up current docs and cite them, do not rely on memory.
-- Report in two parts. The full report: commits, a receipt per acceptance
-  item, measured numbers, fixes with root cause and receipt, not verified,
-  leftovers as `what | receipt | fate`, open decisions, cost, cleanup done.
+- Report in two parts. The full report holds only: one line per acceptance
+  item with its receipt, findings and fixes with root cause and receipt, not
+  verified, leftovers as `what | receipt | fate`, gotchas with the home each
+  one has, open decisions, cost, and the screenshots a UI change needs. A review
+  that found nothing says so in one line. Leave out what the diff shows (file
+  lists, moved lines, string tables), full logs and plans (quote the deciding
+  line), checks an earlier report already covers, and cleanup. Link the
+  contract, never paste it.
   It goes to the one place the brief names: a comment on the ticket's PR when
   the PR is open (the one outside write the brief always allows), otherwise
   the round's file in the report directory. Never a comment on an issue. What
   comes back to you is at most 20 lines: result, the comment link or file
-  path, not verified, leftovers, open decisions. A lookup round has no full
+  path, not verified, leftovers, gotchas, open decisions. A lookup round has no full
   report; its answer comes back to you.
 
 ## Talking to the user
@@ -456,6 +477,9 @@ posted, and the user has approved the map in writing. Never close the map
 issue or declare it finished before that approval. Post the report, ask for
 approval, and wait.
 
+The final report links, it does not repeat: one line per item, with the link
+to the PR, issue section or comment that holds the detail.
+
 Final report: what was deleted (code, tests, user-visible behavior, resources);
 what behavior changed, as the user sees it; what validations were done, each
 with a link to its evidence (PR, CI run, command output, screenshot, plan
@@ -465,7 +489,8 @@ other environments still need; what was not verified; incidents; every
 leftover with its fate (fixed in PR #n, ticket #n, needs your decision); every
 place the build departed from a ticket as written, and why; open
 decisions; cost; time from the timing log (total, per ticket, and the sum per
-"waited on" reason); confirmation that worktrees, report directories,
+"waited on" reason), then delete the log once the report is posted;
+confirmation that worktrees, report directories,
 temp files and test resources are gone, and that each branch is gone
 (`git ls-remote --heads origin <branch>` returns nothing).
 
