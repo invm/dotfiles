@@ -7,6 +7,10 @@ eval "$(brew shellenv 2>/dev/null || /opt/homebrew/bin/brew shellenv)"
 
 brew bundle --file="$(dirname "$0")/Brewfile"
 
+mkdir -p ~/.docker
+[ -f ~/.docker/config.json ] || echo '{}' > ~/.docker/config.json
+jq --arg d "$(brew --prefix)/lib/docker/cli-plugins" '.cliPluginsExtraDirs = [$d]' ~/.docker/config.json > ~/.docker/config.json.tmp && mv ~/.docker/config.json.tmp ~/.docker/config.json
+
 zsh_path="$(brew --prefix)/bin/zsh"
 grep -q "$zsh_path" /etc/shells || echo "$zsh_path" | sudo tee -a /etc/shells
 [ "$SHELL" = "$zsh_path" ] || chsh -s "$zsh_path"

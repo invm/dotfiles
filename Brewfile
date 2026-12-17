@@ -42,3 +42,9 @@ cask "openvpn-connect"
 
 # dev
 brew "gh"
+brew "glab"
+brew "kubernetes-cli"
+brew "colima"
+brew "docker"
+brew "docker-compose"
+brew "docker-buildx"
