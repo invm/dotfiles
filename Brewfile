@@ -30,6 +30,7 @@ brew "btop"
 brew "dust"
 brew "scc"
 brew "lazygit"
+brew "diff-so-fancy"
 
 # apps
 cask "karabiner-elements"
