@@ -133,6 +133,14 @@
             "async": true
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/dotfiles/.claude/hooks/answer-first.py"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -141,6 +149,14 @@
           {
             "type": "command",
             "command": "b=$(pmset -g batt | grep -o '[0-9]*%' | head -1 | tr -d %); date \"+{\\\"systemMessage\\\":\\\"[%Y-%m-%d %H:%M:%S %Z] 🔋$b%%\\\",\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"UserPromptSubmit\\\",\\\"additionalContext\\\":\\\"[%Y-%m-%d %H:%M:%S %Z] battery $b%%\\\"}}\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/dotfiles/.claude/hooks/answer-first.py"
           }
         ]
       }
@@ -162,7 +178,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "rtk hook claude"
+            "command": "~/dotfiles/.claude/hooks/rtk-unless-auto.sh"
           },
           {
             "type": "command",
@@ -180,6 +196,15 @@
           {
             "type": "command",
             "command": "~/dotfiles/.claude/hooks/block-secret-files.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/dotfiles/.claude/hooks/answer-first.py"
           }
         ]
       }
@@ -205,15 +230,15 @@
     "caveman@caveman": true,
     "notion@claude-plugins-official": false,
     "ponytail@ponytail": true,
-    "ast-grep@ast-grep-marketplace": true,
+    "ast-grep@ast-grep-marketplace": false,
     "atlassian@claude-plugins-official": false,
     "posthog@claude-plugins-official": false,
     "mattpocock-skills@mattpocock": true,
     "cc-plugin-you-should-know@builtin": true,
-    "watermarks-remover@watermarks-remover": true,
-    "claude-seo@agricidaniel-claude-seo": true,
-    "unslop@heydamir": true,
-    "egm@egm": true,
+    "watermarks-remover@watermarks-remover": false,
+    "claude-seo@agricidaniel-claude-seo": false,
+    "unslop@heydamir": false,
+    "egm@egm": false,
     "swift-lsp@claude-plugins-official": true,
     "tokeneconomizer@tokeneconomizer": true,
     "elevenlabs@elevenlabs": true
