@@ -232,7 +232,10 @@ the status under "Done": merge, rebuild as written, or drop.
      tests plus one claim you re-run yourself, plus screenshots for UI.
    - When several merged tickets touch the same runtime path, one real run can
      verify them together; name each ticket's check in the brief.
-6. Fix round if needed. Before merge: main branch merged in, PR body matches
+6. Fix round if needed. Start one only when review, your own review and the
+   local gates have all reported, and send one brief per domain with every
+   finding. After two fix rounds on a ticket, stop and tell the user the cause
+   before a third. Before merge: main branch merged in, PR body matches
    the final diff, every PR with a user-visible change carries its
    screenshots (see "UI tickets"), every leftover from this
    ticket has a fate, and nothing that outlives the ticket exists only in a
