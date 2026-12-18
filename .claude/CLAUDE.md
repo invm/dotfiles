@@ -25,6 +25,12 @@
 - Fixing a correctness or data bug is not removing behavior. No approval needed; list it under "## Removed behavior". Exception: a fix that changes a sign-in, permission or access rule (roles, org membership, invitations, required sign-in methods) needs my yes first.
 - Exception, no approval needed, never block on it: a test whose subject the ticket removes (code, URL or internal path that no longer exists) is deleted with it. List each one in the PR under "## Removed behavior" with what still covers the behavior, and again in the final report of the map.
 
+## Tools
+
+- Read files with Read, search with Grep and Glob, never `cat`, `sed`, `head`, `tail`, `rg` or `grep` through Bash. Bash reads get rewritten by the rtk hook and then fail auto mode's check.
+- Open a file with Read before Edit. Change files with Edit, not python or sed scripts written through Bash.
+- Run Bash calls one per response when they go through the rtk hook, not in parallel.
+
 ## Safety & Scope
 
 - Flag security issues and obvious performance pitfalls.

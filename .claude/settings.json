@@ -37,28 +37,80 @@
       "Bash(file *)",
       "Bash(realpath *)",
       "Bash(readlink *)",
+      "Bash(pwd)",
+      "Bash(rtk read *)",
+      "Bash(rtk grep *)",
+      "Bash(rtk git status *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files *)",
+      "Bash(git worktree list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
       "Bash(./scripts/ci-status.sh *)",
       "Bash(scripts/ci-status.sh *)",
+      "Bash(colima start)",
+      "Bash(colima start *)",
+      "Bash(colima stop)",
+      "Bash(colima stop *)",
+      "Bash(docker *)",
       "mcp__posthog"
     ],
     "deny": [
-      "EnterPlanMode",
-      "ExitPlanMode",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
       "DesignSync",
+      "EndConversation",
+      "EnterPlanMode",
+      "EnterWorktree",
+      "ExitPlanMode",
+      "ExitWorktree",
+      "FetchInboxMessage",
+      "LSP",
+      "ListMcpResourcesTool",
+      "McpTaskCheck",
       "NotebookEdit",
-      "SendMessage",
       "PushNotification",
+      "ReadMcpResourceDirTool",
+      "ReadMcpResourceTool",
       "RemoteTrigger",
       "ReportFindings",
       "ScheduleWakeup",
-      "CronCreate",
-      "CronDelete",
-      "CronList"
+      "SendMessage",
+      "SendToProject",
+      "SendToProjectContext",
+      "mcp__easel__chart",
+      "mcp__ide__getDiagnostics",
+      "mcp__playwriter__session_update",
+      "mcp__plugin_design_atlassian__authenticate",
+      "mcp__plugin_design_atlassian__complete_authentication",
+      "mcp__plugin_design_figma__authenticate",
+      "mcp__plugin_design_figma__complete_authentication",
+      "mcp__plugin_design_intercom__authenticate",
+      "mcp__plugin_design_intercom__complete_authentication",
+      "mcp__plugin_design_linear__authenticate",
+      "mcp__plugin_design_linear__complete_authentication",
+      "mcp__plugin_design_notion__authenticate",
+      "mcp__plugin_design_notion__complete_authentication",
+      "mcp__plugin_design_slack__authenticate",
+      "mcp__plugin_design_slack__complete_authentication"
     ],
     "defaultMode": "auto"
   },
-  "model": "sonnet",
+  "model": "opus",
   "disableClaudeAiConnectors": true,
+  "skillOverrides": {
+    "agent-reach": "off",
+    "modern-web-guidance": "off"
+  },
   "disableBundledSkills": true,
   "hooks": {
     "Notification": [
@@ -93,6 +145,17 @@
         ]
       }
     ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
@@ -108,6 +171,15 @@
           {
             "type": "command",
             "command": "~/dotfiles/.claude/hooks/block-map-close.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Read|Grep|Glob|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/dotfiles/.claude/hooks/block-secret-files.py"
           }
         ]
       }
@@ -133,10 +205,18 @@
     "caveman@caveman": true,
     "notion@claude-plugins-official": false,
     "ponytail@ponytail": true,
+    "ast-grep@ast-grep-marketplace": true,
     "atlassian@claude-plugins-official": false,
     "posthog@claude-plugins-official": false,
     "mattpocock-skills@mattpocock": true,
-    "cc-plugin-you-should-know@builtin": true
+    "cc-plugin-you-should-know@builtin": true,
+    "watermarks-remover@watermarks-remover": true,
+    "claude-seo@agricidaniel-claude-seo": true,
+    "unslop@heydamir": true,
+    "egm@egm": true,
+    "swift-lsp@claude-plugins-official": true,
+    "tokeneconomizer@tokeneconomizer": true,
+    "elevenlabs@elevenlabs": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -162,6 +242,42 @@
         "source": "github",
         "repo": "mattpocock/skills"
       }
+    },
+    "watermarks-remover": {
+      "source": {
+        "source": "github",
+        "repo": "guillaumemeyer/watermarks-remover"
+      }
+    },
+    "agricidaniel-claude-seo": {
+      "source": {
+        "source": "github",
+        "repo": "AgriciDaniel/claude-seo"
+      }
+    },
+    "heydamir": {
+      "source": {
+        "source": "github",
+        "repo": "heydamir/unslop"
+      }
+    },
+    "egm": {
+      "source": {
+        "source": "github",
+        "repo": "google/elephant-goldfish-model"
+      }
+    },
+    "tokeneconomizer": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/michael/dev/TokenEconomizer"
+      }
+    },
+    "elevenlabs": {
+      "source": {
+        "source": "github",
+        "repo": "elevenlabs/plugin"
+      }
     }
   },
   "effortLevel": "medium",
@@ -180,6 +296,7 @@
   "preferredNotifChannel": "auto",
   "autoCompactEnabled": true,
   "switchModelsOnFlag": true,
+  "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true
 }
