@@ -3,6 +3,7 @@
 ## Communication
 
 - Answer prompt questions FIRST, then start any task.
+- Plain words: say what it means before internal names or numbers.
 - Don't assume, ask.
 - End each plan with unresolved questions, if any.
 - No markdown blockquotes in output.
