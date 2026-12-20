@@ -144,8 +144,11 @@ the status under "Done": merge, rebuild as written, or drop.
   light ones (docs, lookups, small UI or config changes) up to four agents in
   total. The domain agents of one fan-out count one each. Full test suites,
   parity runs and end-to-end runs go one at a time across the whole map.
+  A suite CI runs is never run in full locally: CI is its receipt.
   Before you dispatch a round that runs full suites, parity, e2e, image or
-  compile builds, or dev servers, check `uptime`; above the core count, wait.
+  compile builds, or dev servers, check `uptime`; above the core count,
+  dispatch light work (review, lookups, docs, PR body) instead and check
+  again on the next agent report. Never sleep on load.
   Build, review and fix rounds that only edit code, read code or run
   targeted tests mostly wait on the model: dispatch them at any load.
 - **Keep the slots full.** While a ticket is unblocked and a slot is free,
@@ -172,12 +175,14 @@ the status under "Done": merge, rebuild as written, or drop.
      one build agent per domain, all at once, in the
      ticket's worktree. Each brief carries the ticket link, where the
      contract is, and the fan-out rules under "Every brief contains".
-   - **Integrate.** When every domain agent has reported, run the lint gate and
-     the touched tests on the combined tree, then commit, one commit per
-     domain. Fix a small failure yourself; a larger one goes back as a fix
-     round to the agent that owns the failing path.
-     Run the repo's typecheck and, when it has translations, its catalog
-     check on the combined tree too. All of these pass before the review round.
+   - **Integrate.** When every domain agent has reported, commit, one commit
+     per domain. Then, in one message, dispatch the review round and start
+     the gates on the combined tree in the background: lint, the touched
+     tests, typecheck and, when the repo has translations, its catalog check.
+     The review reads the diff and needs no green gates. A gate failure joins
+     the review findings in step 6: a small one you fix yourself, a larger one
+     goes to the agent that owns the failing path. All of these pass before
+     the first push.
    Every build report lists what it did not verify.
 3. **Adversarial review round.** Every ticket gets exactly one, before the
    first push. A separate agent, never the builder, gets the ticket link, the
@@ -243,7 +248,9 @@ the status under "Done": merge, rebuild as written, or drop.
    code comment with the reason. Write missing ones yourself, with any other
    note, doc line or PR text; never start a fix round for them.
    Then push and open the PR from its draft body. Later results go into the PR
-   body too. CI green, merge, confirm the
+   body too. Watch CI in the background
+   (`gh pr checks <n> --watch --fail-fast` with `run_in_background`) and keep
+   the slots full while it runs. On the green notification, merge, confirm the
    issue closed, comment the one merge line on the issue. Check the map issue
    is still open (`gh issue view <map> --json state`) and reopen it if not; a
    single ticket's own merge closes it. Delete the worktree, the local branch
@@ -285,7 +292,8 @@ After any deploy, call the public routes the deploy exposes and read what they
 return to an anonymous caller.
 
 - **Inner loop is fast and deterministic.** While building, an agent runs only
-  the tests of the files it touched, and they must finish in seconds. No sleeps,
+  the tests of the files it touched, and they must finish in seconds. Never a
+  full suite that CI runs: CI is its receipt. No sleeps,
   no retries to get green, no dependence on test order or on the network.
 - **End-to-end is on demand.** Most tickets need none. When a ticket changes a
   user journey, run only the specs for that area, once, at the end of the
@@ -385,6 +393,9 @@ Gates apply only to improvements outside the feature area the map works on.
 - Tool rules: batch related reads, edits and checks into one Bash call, with
   multi-part edits in one `python3` heredoc that asserts each old text matches
   exactly once; no `bash` or `sh` heredocs; `sed` is macOS BSD `sed`.
+- Waiting: a command that runs over a minute (suite, e2e, real run, deploy)
+  runs with `run_in_background`; do other work and act on its notification.
+  Never poll with foreground `sleep`; to wait on a condition use Monitor.
 - Commits never close the map issue: no `Closes`, `Fixes` or `Resolves` on
   `#<map>`; name only the ticket number.
 - Shared generated files (lockfile, translation catalogs): edit one only when
@@ -443,6 +454,9 @@ Every question follows the format in "Before any work", step 3.
   and PR text: a new agent starts cold and costs more than the fix. Delegate
   builds, larger fixes and end-to-end checks.
 - You cannot message a running agent. A change of plan goes into the next round.
+- Every wait runs in the background: CI, e2e, real runs, releases, deploys.
+  Fill it with other work. Never poll with foreground `sleep`; to wait on a
+  condition use Monitor.
 - Measure before you design. A number from a ticket is a claim until a real run
   confirms it.
 - Treat automated security findings as valid until you can show otherwise, and

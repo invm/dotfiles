@@ -31,6 +31,8 @@
 - Read and search through Bash, with `rtk` typed in front of noisy commands: `rtk grep`, `rtk read`, `rtk git diff`, `rtk gh`, `rtk test`. Also inside chains: `cd x && rtk grep ...`.
 - Do related work in one Bash call: several reads, edits and checks in one script, not one tool call each. For multi-part edits use one `python3` heredoc that asserts each old text matches exactly once. Use Edit only for a single small change.
 - Send one Bash call per response, not several in parallel: when the rtk hook rewrites one, auto mode can refuse the others.
+- Long waits (CI, deploys, test suites, releases) run in the background. Do independent work meanwhile and act on the notification. Never poll with foreground `sleep`.
+- When CI runs a check, push and let CI run it instead of running the full check locally first.
 
 ## Safety & Scope
 
