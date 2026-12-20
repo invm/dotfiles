@@ -28,9 +28,9 @@
 
 ## Tools
 
-- Read files with Read, search with Grep and Glob, never `cat`, `sed`, `head`, `tail`, `rg` or `grep` through Bash. Bash reads get rewritten by the rtk hook and then fail auto mode's check.
-- Open a file with Read before Edit. Change files with Edit, not python or sed scripts written through Bash.
-- Run Bash calls one per response when they go through the rtk hook, not in parallel.
+- Read and search through Bash, with `rtk` typed in front of noisy commands: `rtk grep`, `rtk read`, `rtk git diff`, `rtk gh`, `rtk test`. Also inside chains: `cd x && rtk grep ...`.
+- Do related work in one Bash call: several reads, edits and checks in one script, not one tool call each. For multi-part edits use one `python3` heredoc that asserts each old text matches exactly once. Use Edit only for a single small change.
+- Send one Bash call per response, not several in parallel: when the rtk hook rewrites one, auto mode can refuse the others.
 
 ## Safety & Scope
 

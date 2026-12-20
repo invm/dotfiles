@@ -99,18 +99,12 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    from the issue alone, because your context will run out and get summarised.
    After a summary, re-read the map issue before the next round. A statement
    that is in the summary and not on the issue is a claim, not a fact.
-7. **Report directory.** Round reports are about a diff, so they belong on the
-   PR, and most rounds end before the PR exists. Until then they wait in
-   `$(git rev-parse --git-common-dir)/trailblazer/<ticket>/`, one file per
-   round, `<nn>-<round kind>.md`. Git never tracks it, every worktree of the
-   repo shares it, and it survives a restart. You create it and name the file
-   in each brief.
-8. Keep a **timing log** in
-   `$(git rev-parse --git-common-dir)/trailblazer/timing-<map>.md`, never on
-   an issue, one line when each round ends:
-   `ticket | round | start | end | waited on`. Start and end come from `date`,
-   never from memory. "Waited on" names what held the ticket before the round
-   started: nothing, CI, an agent, the user's answer, a blocker.
+7. **Evidence lives in the PR body, nowhere else.** Until the PR exists, keep
+   its draft body in
+   `$(git rev-parse --git-common-dir)/trailblazer/<ticket>-pr.md` and add each
+   round's results and receipts to it as the round ends. Open the PR from that
+   file, then delete it. No report files per round, no report comments, no
+   timing log.
 
 ## Blocked tickets
 
@@ -144,7 +138,8 @@ the status under "Done": merge, rebuild as written, or drop.
   (security, schema, release pipeline) or a ruling under "Disagreement",
   never for building.
 - Lookups (where is X, what calls Y, read this log): Haiku subagents.
-- You review and decide. You do not build.
+- You decide, and you make small fixes yourself (see "Rules for you"). You do
+  not build tickets.
 - At most three heavy agents at once (builds, test suites, dev servers), plus
   light ones (docs, lookups, small UI or config changes) up to four agents in
   total. The domain agents of one fan-out count one each. Full test suites,
@@ -172,36 +167,37 @@ the status under "Done": merge, rebuild as written, or drop.
      copy a user reads. It lives in the ticket's body under `## Contract`; a
      changed contract replaces the old one. Write it yourself
      when the ticket and one lookup settle it; otherwise the agent of the
-     domain that owns the data writes it to its report file in a contract
-     round and builds nothing, and you copy it into the body. Then dispatch
+     domain that owns the data returns it from a contract round and builds
+     nothing, and you copy it into the body. Then dispatch
      one build agent per domain, all at once, in the
      ticket's worktree. Each brief carries the ticket link, where the
      contract is, and the fan-out rules under "Every brief contains".
    - **Integrate.** When every domain agent has reported, run the lint gate and
      the touched tests on the combined tree, then commit, one commit per
-     domain. A failure goes back as a fix round to the agent that owns the
-     failing path.
+     domain. Fix a small failure yourself; a larger one goes back as a fix
+     round to the agent that owns the failing path.
      Run the repo's typecheck and, when it has translations, its catalog
      check on the combined tree too. All of these pass before the review round.
    Every build report lists what it did not verify.
-3. **Review round.** A separate Sonnet agent, never the builder, runs the
-   `code-review` skill on the ticket's diff against the ticket's acceptance
-   items. Brief it with the ticket link, the merge-base and the repo's
-   standards files. When the ticket has a contract, the reviewer first checks
-   the contract against the ticket's goal and acceptance items and against the
-   callers that exist today, then the code against the contract. Code that
-   departs from a wrong contract is not the finding; the contract is. Correct
-   the contract in the ticket's body before the fix round. Findings go back in
-   a fix round to the agent of the domain they touch. Skip it for a tiny ticket: a docs-only or config-only diff, or
-   under about 30 changed lines. State the skip in the status.
+3. **Adversarial review round.** Every ticket gets exactly one, before the
+   first push. A separate agent, never the builder, gets the ticket link, the
+   merge-base, the repo's standards files and the review checklist below, and
+   not the builder's conclusions. Its job is to prove the diff wrong: run the
+   `code-review` skill against the acceptance items, then look for the input,
+   state, caller or race that breaks the change. Each finding carries a
+   `file:line` and a concrete failure. It reports only what it can back, and
+   "nothing found" is a valid result. When the ticket has a contract, the
+   reviewer first checks the contract against the ticket's goal and the
+   callers that exist today, then the code against the contract. When the
+   contract is wrong, correct it in the ticket's body before any fix.
 
-   **Your review.** Read the diff against the review checklist below: each
-   point is either justified in the PR body or goes back in a fix round. Then
-   **re-run one claim yourself**: the test command, the curl, the plan. An
-   agent's report is a claim; your re-run is the receipt.
+   This is the only full review of the diff: the builder does not review
+   itself, and you do not repeat the reviewer's pass. You judge each finding
+   (fix it, or reject it with the reason in the PR body), then **re-run one
+   claim yourself**: the test command, the curl, the plan. An agent's report
+   is a claim; your re-run is the receipt.
 
-   **Review checklist.** The builder runs it on its own diff before it
-   reports; you run it again.
+   **Review checklist**, for the reviewer:
    - Scope: every changed line traces to an acceptance item or a leftover the
      report names.
    - Repo rules: comments the repo forbids, security rules, dead code.
@@ -232,10 +228,11 @@ the status under "Done": merge, rebuild as written, or drop.
      tests plus one claim you re-run yourself, plus screenshots for UI.
    - When several merged tickets touch the same runtime path, one real run can
      verify them together; name each ticket's check in the brief.
-6. Fix round if needed. Start one only when review, your own review and the
-   local gates have all reported, and send one brief per domain with every
-   finding. After two fix rounds on a ticket, stop and tell the user the cause
-   before a third. Before merge: main branch merged in, PR body matches
+6. Fixes, once the review and the local gates have all reported. Under about
+   30 changed lines in total: make them yourself in the ticket's worktree, run
+   the touched tests and the lint gate, commit. More than that: one fix round,
+   one brief per domain with every finding. After two fix rounds on a ticket,
+   stop and tell the user the cause before a third. Before merge: main branch merged in, PR body matches
    the final diff, every PR with a user-visible change carries its
    screenshots (see "UI tickets"), every leftover from this
    ticket has a fate, and nothing that outlives the ticket exists only in a
@@ -243,16 +240,14 @@ the status under "Done": merge, rebuild as written, or drop.
    Every **gotcha** the reports name (a constraint or trap the code does not
    show, that a later editor would break) has a home in the repo, in this
    order: a test that fails when it is broken, the repo's docs, or a one-line
-   code comment with the reason. A gotcha without a home goes back in a fix
-   round.
-   Then push and open the PR. Post the ticket's report files on it as
-   comments, in round order, and delete each file once its comment is up.
-   Later rounds comment on the PR directly. CI green, merge, confirm the
+   code comment with the reason. Write missing ones yourself, with any other
+   note, doc line or PR text; never start a fix round for them.
+   Then push and open the PR from its draft body. Later results go into the PR
+   body too. CI green, merge, confirm the
    issue closed, comment the one merge line on the issue. Check the map issue
    is still open (`gh issue view <map> --json state`) and reopen it if not; a
-   single ticket's own merge closes it. Delete the worktree, the local branch,
-   the remote branch (`git push origin --delete <branch>`) and the ticket's
-   report directory.
+   single ticket's own merge closes it. Delete the worktree, the local branch
+   and the remote branch (`git push origin --delete <branch>`).
 
 ## Before every round
 
@@ -387,8 +382,9 @@ Gates apply only to improvements outside the feature area the map works on.
   `Verify`, `Lookup` or `Contract`, then the ticket. `stats.py` counts rounds by it.
 - The ticket link, the files to read first, and what is already ruled out.
 - Setup the fresh worktree needs, as commands.
-- Tool rules: read a file before you Edit or Write it; no heredoc scripts;
-  `sed` is macOS BSD `sed`.
+- Tool rules: batch related reads, edits and checks into one Bash call, with
+  multi-part edits in one `python3` heredoc that asserts each old text matches
+  exactly once; no `bash` or `sh` heredocs; `sed` is macOS BSD `sed`.
 - Commits never close the map issue: no `Closes`, `Fixes` or `Resolves` on
   `#<map>`; name only the ticket number.
 - Shared generated files (lockfile, translation catalogs): edit one only when
@@ -411,8 +407,7 @@ Gates apply only to improvements outside the feature area the map works on.
   attribution lines, no infrastructure identifiers in committed files or client
   responses, test data that no secret scanner can mistake for a credential.
 - Before reporting done, run the repo's pre-push hook or lint gate and fix
-  what it finds, then run the review checklist (paste it into the brief) on
-  your own diff and fix what it finds. For a server, API or CLI change, make
+  what it finds. For a server, API or CLI change, make
   the one real call from "Verification" and put its output in the report.
 - In a fan-out, the fan-out rules: the paths you own, and you write nowhere
   else. Build to the contract; when the code shows the contract is wrong, stop
@@ -424,20 +419,13 @@ Gates apply only to improvements outside the feature area the map works on.
   files you touched; the brief names who starts the worktree's dev server.
 - The real-run budget, and the rule to reuse existing runs and data first.
 - For cloud mechanics: look up current docs and cite them, do not rely on memory.
-- Report in two parts. The full report holds only: one line per acceptance
+- One report, returned to you, about 30 lines at most: one line per acceptance
   item with its receipt, findings and fixes with root cause and receipt, not
-  verified, leftovers as `what | receipt | fate`, gotchas with the home each
-  one has, open decisions, cost, and the screenshots a UI change needs. A review
-  that found nothing says so in one line. Leave out what the diff shows (file
-  lists, moved lines, string tables), full logs and plans (quote the deciding
-  line), checks an earlier report already covers, and cleanup. Link the
-  contract, never paste it.
-  It goes to the one place the brief names: a comment on the ticket's PR when
-  the PR is open (the one outside write the brief always allows), otherwise
-  the round's file in the report directory. Never a comment on an issue. What
-  comes back to you is at most 20 lines: result, the comment link or file
-  path, not verified, leftovers, gotchas, open decisions. A lookup round has no full
-  report; its answer comes back to you.
+  verified, leftovers as `what | receipt | fate`, gotchas, open decisions,
+  cost, and the paths of the screenshots a UI change needs. A review that found
+  nothing says so in one line. Leave out what the diff shows, full logs and
+  plans (quote the deciding line), and cleanup. Agents write no report files
+  and no comments on a PR or an issue.
 
 ## Talking to the user
 
@@ -445,13 +433,15 @@ Write for someone who has not read the code or the agent reports. Each item
 says what it is, why it matters to the product, and whether the user needs to
 act (yes or no). Name things by what the user sees, not by internal names; a
 ticket number, version or measured number comes with what it means.
-Post a short status after every round without being asked, leading with the
-result, and every 20 minutes while a round is still running. Answer the user's questions before continuing.
+Post a short status only on a merge, a blocker or a decision the user must
+make, leading with the result. Answer the user's questions before continuing.
 Every question follows the format in "Before any work", step 3.
 
 ## Rules for you
 
-- Do not fix code or run end-to-end checks yourself. Delegate, then review.
+- Make fixes under about 30 changed lines yourself, and every note, doc line
+  and PR text: a new agent starts cold and costs more than the fix. Delegate
+  builds, larger fixes and end-to-end checks.
 - You cannot message a running agent. A change of plan goes into the next round.
 - Measure before you design. A number from a ticket is a claim until a real run
   confirms it.
@@ -491,10 +481,7 @@ output), and every claim in the report links to its evidence or is labelled
 other environments still need; what was not verified; incidents; every
 leftover with its fate (fixed in PR #n, ticket #n, needs your decision); every
 place the build departed from a ticket as written, and why; open
-decisions; cost; time from the timing log (total, per ticket, and the sum per
-"waited on" reason), then delete the log once the report is posted;
-confirmation that worktrees, report directories,
-temp files and test resources are gone, and that each branch is gone
+decisions; cost; confirmation that worktrees, draft PR bodies, temp files and test resources are gone, and that each branch is gone
 (`git ls-remote --heads origin <branch>` returns nothing).
 
 When the user asks how fast past runs were, run `stats.py` from this skill's

@@ -48,6 +48,24 @@
       "Bash(git branch *)",
       "Bash(git rev-parse *)",
       "Bash(git ls-files *)",
+      "Bash(cd *)",
+      "Bash(rg *)",
+      "Bash(git grep *)",
+      "Bash(git fetch *)",
+      "Bash(git ls-remote *)",
+      "Bash(git merge-base *)",
+      "Bash(git cat-file *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh issue status *)",
+      "Bash(gh search *)",
+      "Bash(lsof *)",
+      "Bash(uptime *)",
+      "Bash(sleep *)",
+      "Bash(true *)",
+      "Bash(uptime)",
+      "Bash(true)",
       "Bash(git worktree list *)",
       "Bash(gh pr view *)",
       "Bash(gh pr list *)",
@@ -103,7 +121,15 @@
       "mcp__plugin_design_slack__authenticate",
       "mcp__plugin_design_slack__complete_authentication"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "ask": [
+      "Bash(rg *--pre*)",
+      "Bash(git grep *-O*)",
+      "Bash(git grep *--op*)",
+      "Bash(git fetch *--up*)",
+      "Bash(git ls-remote *--up*)",
+      "Bash(git ls-remote *--exec*)"
+    ]
   },
   "model": "sonnet",
   "disableClaudeAiConnectors": true,
@@ -133,14 +159,6 @@
             "async": true
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/dotfiles/.claude/hooks/answer-first.py"
-          }
-        ]
       }
     ],
     "UserPromptSubmit": [
@@ -149,14 +167,6 @@
           {
             "type": "command",
             "command": "b=$(pmset -g batt | grep -o '[0-9]*%' | head -1 | tr -d %); date \"+{\\\"systemMessage\\\":\\\"[%Y-%m-%d %H:%M:%S %Z] 🔋$b%%\\\",\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"UserPromptSubmit\\\",\\\"additionalContext\\\":\\\"[%Y-%m-%d %H:%M:%S %Z] battery $b%%\\\"}}\""
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/dotfiles/.claude/hooks/answer-first.py"
           }
         ]
       }
@@ -178,7 +188,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/dotfiles/.claude/hooks/rtk-unless-auto.sh"
+            "command": "rtk hook claude"
           },
           {
             "type": "command",
@@ -196,15 +206,6 @@
           {
             "type": "command",
             "command": "~/dotfiles/.claude/hooks/block-secret-files.py"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write|NotebookEdit|Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/dotfiles/.claude/hooks/answer-first.py"
           }
         ]
       }
@@ -241,7 +242,7 @@
     "egm@egm": false,
     "swift-lsp@claude-plugins-official": true,
     "tokeneconomizer@tokeneconomizer": true,
-    "elevenlabs@elevenlabs": true
+    "elevenlabs@elevenlabs": false
   },
   "extraKnownMarketplaces": {
     "caveman": {
