@@ -39,6 +39,7 @@ cask "raycast"
 cask "thebrowsercompany-dia"
 cask "vorssaint"
 cask "openvpn-connect"
+cask "stats"
 
 # dev
 brew "gh"
