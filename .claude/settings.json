@@ -50,7 +50,6 @@
       "Bash(git ls-files *)",
       "Bash(cd *)",
       "Bash(rg *)",
-      "Bash(git grep *)",
       "Bash(git fetch *)",
       "Bash(git ls-remote *)",
       "Bash(git merge-base *)",
@@ -121,17 +120,16 @@
       "mcp__plugin_design_slack__authenticate",
       "mcp__plugin_design_slack__complete_authentication"
     ],
-    "defaultMode": "auto",
     "ask": [
       "Bash(rg *--pre*)",
-      "Bash(git grep *-O*)",
-      "Bash(git grep *--op*)",
+      "Bash(rg *--hostname-bin*)",
       "Bash(git fetch *--up*)",
-      "Bash(git ls-remote *--up*)",
-      "Bash(git ls-remote *--exec*)"
-    ]
+      "Bash(git ls-remote *--u*)",
+      "Bash(git ls-remote *--exe*)"
+    ],
+    "defaultMode": "auto"
   },
-  "model": "sonnet",
+  "model": "opus",
   "disableClaudeAiConnectors": true,
   "skillOverrides": {
     "agent-reach": "off",

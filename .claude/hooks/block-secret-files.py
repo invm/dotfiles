@@ -9,6 +9,7 @@ SECRET = re.compile(
     r"|\.aws/credentials|\.docker/config\.json|\.kube/config"
     r"|\bid_(rsa|ed25519|ecdsa)\b|\.pem\b|\.p12\b|credentials\.json|\.tfvars\b"
 )
+KEY_FILE = re.compile(r"\.key$")
 LISTS_ONLY = re.compile(
     r"\s*(?:(?:if|while|!)\s+)*(?:rtk\s+)?"
     r"(?:ls|stat|test|\[\[?|git\s+(?:-C\s+\S+\s+)?(?:check-ignore|ls-files))\s"
@@ -36,6 +37,9 @@ def unsafe_text(command):
 
 
 def find_secret(tool_input):
+    for k in ("file_path", "path", "glob"):
+        if match := KEY_FILE.search(str(tool_input.get(k, ""))):
+            return match
     fields = [str(tool_input.get(k, "")) for k in ("file_path", "path", "pattern", "glob")]
     return SECRET.search(" ".join([unsafe_text(str(tool_input.get("command", ""))), *fields]))
 
