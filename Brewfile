@@ -29,6 +29,7 @@ brew "htop"
 brew "btop"
 brew "dust"
 brew "scc"
+brew "just"
 brew "lazygit"
 brew "diff-so-fancy"
 
