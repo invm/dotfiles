@@ -18,11 +18,23 @@ RUNS_SCRIPT = re.compile(r"\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:node|tsx)\s")
 PRINTS_INLINE = re.compile(r"\s(?:-(?:[a-z]*[pe]|)|--print|--eval)(?=[\s=]|$)|<<")
 ENV_FILE_FLAG = re.compile(r"--env-file(?:-if-exists)?[= ]\S+")
 
+NAME_SEARCH = re.compile(
+    r"(?:^|(?<=[;&\n]))\s*(?:rtk\s+)?git\s+ls-files(?:\s+-[\w-]+)*"
+    r"\s*\|\s*(?:rtk\s+)?(?:rg|grep)(?:\s+-[ivnEFcowq]+)*"
+    r"\s+(?:'(?!-)[^'\n]*'|\"(?!-)[^\"\n]*\")"
+    r"(?:\s*\|\s*(?:head|sort|uniq|wc)(?:\s+(?:-\w+|\d+))*)*"
+    r"(?=\s*(?:\Z|[;\n]|&&|\|\|))"
+)
+GROUP_OUTPUT = re.compile(r"(?:[})]|\bdone)\s*[|>]")
+
 
 def unsafe_text(command):
     command = re.sub(r"\d*>&\d", "", command)
     if re.search(r"\$\(|`|[<>]\(", command):
         return command
+    without_searches = NAME_SEARCH.sub("", command)
+    if not GROUP_OUTPUT.search(without_searches):
+        command = without_searches
     parts = re.split(r"(\|\||&&|[;&|\n])", command)
     kept = []
     for i in range(0, len(parts), 2):
@@ -50,7 +62,8 @@ if __name__ == "__main__":
         print(
             f"Blocked: '{match.group(0)}' looks like a secrets file. Never read, grep, cat or print "
             "secrets files. If the name is only prose, save the text with the Write tool and pass "
-            "the file path. Ask the user to run the command with '!' if it is truly needed.",
+            "the file path. To search tracked file names, run git ls-files | rg 'pattern' as its own "
+            "command. Ask the user to run the command with '!' if it is truly needed.",
             file=sys.stderr,
         )
         sys.exit(2)
