@@ -49,7 +49,8 @@ if __name__ == "__main__":
     if match:
         print(
             f"Blocked: '{match.group(0)}' looks like a secrets file. Never read, grep, cat or print "
-            "secrets files. Ask the user to run the command with '!' if it is truly needed.",
+            "secrets files. If the name is only prose, save the text with the Write tool and pass "
+            "the file path. Ask the user to run the command with '!' if it is truly needed.",
             file=sys.stderr,
         )
         sys.exit(2)
