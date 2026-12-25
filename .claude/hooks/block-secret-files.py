@@ -19,22 +19,19 @@ PRINTS_INLINE = re.compile(r"\s(?:-(?:[a-z]*[pe]|)|--print|--eval)(?=[\s=]|$)|<<
 ENV_FILE_FLAG = re.compile(r"--env-file(?:-if-exists)?[= ]\S+")
 
 NAME_SEARCH = re.compile(
-    r"(?:^|(?<=[;&\n]))\s*(?:rtk\s+)?git\s+ls-files(?:\s+-[\w-]+)*"
-    r"\s*\|\s*(?:rtk\s+)?(?:rg|grep)(?:\s+-[ivnEFcowq]+)*"
-    r"\s+(?:'(?!-)[^'\n]*'|\"(?!-)[^\"\n]*\")"
-    r"(?:\s*\|\s*(?:head|sort|uniq|wc)(?:\s+(?:-\w+|\d+))*)*"
-    r"(?=\s*(?:\Z|[;\n]|&&|\|\|))"
+    r"(?:cd +[\w./~-]+ *(?:&&|;|\n) *)?(?:rtk +)?git +ls-files(?: +-[\w-]+)*"
+    r" *\| *(?:rtk +)?(?:rg|grep)(?: +-[ivnEFcowq]+)*"
+    r" +(?:'(?!-)[^'\n]*'|\"(?!-)[^\"\n$`]*\")"
+    r"(?: *\| *(?:head|sort|uniq|wc)(?: +(?:-\w+|\d+))*)*"
 )
-GROUP_OUTPUT = re.compile(r"(?:[})]|\bdone)\s*[|>]")
 
 
 def unsafe_text(command):
+    if NAME_SEARCH.fullmatch(command.strip()):
+        return ""
     command = re.sub(r"\d*>&\d", "", command)
     if re.search(r"\$\(|`|[<>]\(", command):
         return command
-    without_searches = NAME_SEARCH.sub("", command)
-    if not GROUP_OUTPUT.search(without_searches):
-        command = without_searches
     parts = re.split(r"(\|\||&&|[;&|\n])", command)
     kept = []
     for i in range(0, len(parts), 2):
