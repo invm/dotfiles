@@ -5,6 +5,7 @@
 - Answer prompt questions FIRST, then start any task.
 - Plain words: say what it means before internal names or numbers.
 - Don't assume, ask.
+- A direct order (open, merge, deploy) runs first, in the same turn. Findings and questions come after it.
 - End each plan with unresolved questions, if any.
 - No markdown blockquotes in output.
 - Flows and data are best explained visually, a table or a flow chart.
@@ -38,6 +39,7 @@
 
 - Flag security issues and obvious performance pitfalls.
 - Never create AWS resources without asking.
+- Test only what changed. Beyond a ticket's own acceptance checks, ask before a release, staging run or full regression, and say what it proves that earlier evidence does not.
 - Touch only the environments the user is working on. Plan or check another environment only when the user asks.
 - Before starting work, flag when a ticket's real cost dwarfs its ask: running from source instead of images, forking or patching a third-party app, new credentials on a server, or a large install change. Say the cost and risk in plain words, recommend, and wait for a yes. Blanket "make it work" approval does not cover it.
 
