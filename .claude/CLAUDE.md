@@ -3,7 +3,7 @@
 ## Communication
 
 - Answer prompt questions FIRST, then start any task.
-- Plain words: say what it means before internal names or numbers.
+- Plain words, full sentences. Explain every internal name, flag, finding number or PR number in the same sentence. For a decision say what breaks, what you recommend, and what you need from me.
 - Don't assume, ask.
 - A direct order (open, merge, deploy) runs first, in the same turn. Findings and questions come after it.
 - End each plan with unresolved questions, if any.
@@ -29,6 +29,7 @@
 
 ## Tools
 
+- Never announce that a tool is missing. Use Bash.
 - Read and search through Bash, with `rtk` typed in front of noisy commands: `rtk grep`, `rtk read`, `rtk git diff`, `rtk gh`, `rtk test`. Also inside chains: `cd x && rtk grep ...`.
 - Do related work in one Bash call: several reads, edits and checks in one script, not one tool call each. For multi-part edits use one `python3` heredoc that asserts each old text matches exactly once. Use Edit only for a single small change.
 - Send one Bash call per response, not several in parallel: when the rtk hook rewrites one, auto mode can refuse the others.
@@ -38,6 +39,7 @@
 ## Safety & Scope
 
 - Flag security issues and obvious performance pitfalls.
+- Do what the last message asked, nothing more. A question gets an answer, not an action. A suggestion is one line, never an edit, branch, PR, ticket, flag, limit or merge.
 - Never create AWS resources without asking.
 - Test only what changed. Beyond a ticket's own acceptance checks, ask before a release, staging run or full regression, and say what it proves that earlier evidence does not.
 - Touch only the environments the user is working on. Plan or check another environment only when the user asks.
@@ -47,9 +49,8 @@
 
 - Heavy triage (log pulls, broad searches, failure analysis) goes to subagents; main thread keeps verdicts only.
 - Subagent briefs name the project's supported harness and offer no fallback.
+- One review round. Fix what is in scope, list the rest with a recommendation, and start another round only when asked.
 
 ## Git
 
 - On bare repos, work on worktree, on regular prefer master unless specified otherwise.
-
-@RTK.md
