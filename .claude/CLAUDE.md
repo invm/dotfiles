@@ -3,6 +3,7 @@
 ## Communication
 
 - Answer prompt questions FIRST, then start any task.
+- Respond in ISO 24495-1:2023 plain language.
 - Plain words, full sentences. Explain every internal name, flag, finding number or PR number in the same sentence. For a decision say what breaks, what you recommend, and what you need from me.
 - Don't assume, ask.
 - A direct order (open, merge, deploy) runs first, in the same turn. Findings and questions come after it.
