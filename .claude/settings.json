@@ -106,7 +106,6 @@
       "SendToProjectContext",
       "mcp__easel__chart",
       "mcp__ide__getDiagnostics",
-      "mcp__playwriter__session_update",
       "mcp__plugin_design_atlassian__authenticate",
       "mcp__plugin_design_atlassian__complete_authentication",
       "mcp__plugin_design_figma__authenticate",
@@ -239,7 +238,6 @@
     "unslop@heydamir": false,
     "egm@egm": false,
     "swift-lsp@claude-plugins-official": true,
-    "tokeneconomizer@tokeneconomizer": true,
     "elevenlabs@elevenlabs": false
   },
   "extraKnownMarketplaces": {
@@ -289,12 +287,6 @@
       "source": {
         "source": "github",
         "repo": "google/elephant-goldfish-model"
-      }
-    },
-    "tokeneconomizer": {
-      "source": {
-        "source": "directory",
-        "path": "/Users/michael/dev/TokenEconomizer"
       }
     },
     "elevenlabs": {
