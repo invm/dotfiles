@@ -34,8 +34,11 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
    ruling is dropped, never asked. Write a dependency table on the
    map issue: `ticket | blocked by | reason (receipt)`. A ticket is blocked
    only by a named ticket: one it builds on, or one that touches the same code
-   (grep for shared components, helpers, formatters; the receipt is the
-   `file:line` both touch). An empty "blocked by" means the ticket starts in
+   (shared components, helpers, formatters; the receipt is the
+   `file:line` both touch). For a map with two or more open tickets, one
+   read-only subagent does this search, never you: brief it with the tickets'
+   text, and it returns only the table rows. A single ticket has no other
+   ticket to compare with: skip the search. An empty "blocked by" means the ticket starts in
    the first round, up to the slot limits under "Models and load", and is
    never queued behind another ticket's CI or merge. Shared generated files
    (translation catalogs, lockfiles): one ticket owns them and merges last, or

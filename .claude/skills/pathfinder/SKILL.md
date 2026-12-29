@@ -14,19 +14,31 @@ say so and stop.
 
 ## 1. Read
 
-The ticket with its comments, the issues it links, the repo's CLAUDE.md, the
-owner rulings file when CLAUDE.md names one, and the code it names. A finding,
+Read these yourself: the ticket with its comments, the issues it links, the
+repo's CLAUDE.md, and the owner rulings file when CLAUDE.md names one.
+
+**A subagent reads the code, never you.** Your context has to last for the
+whole map. Send one read-only subagent with the ticket text and the questions
+the ticket raises. It covers the code the ticket names, its callers, existing
+helpers and patterns to reuse, sibling code paths, the tests, and the history.
+It returns at most 60 lines: one fact per line with its `file:line`, then the
+files to edit, then what it could not find. No file contents, no opinion of the
+ticket. A later question about the code goes to a subagent the same way. The
+one exception: to check a receipt, open the lines it cites, at most 40 at a
+time.
+
+A finding,
 objection or default that contradicts a ruling is dropped, never asked. A request in words with no issue: search the tracker for an
 existing issue first, create one only when none exists.
 
 ## 2. Challenge
 
 You maintain this codebase after the ticket merges. Before shaping, judge the
-ticket as its maintainer, from the code you read.
+ticket as its maintainer, from the code.
 
 Run the challenge as one subagent on the strongest model available (Opus or
 above), whatever model the session runs. Brief it with the ticket, the
-files to read and the rulings file, never with your own opinion of the ticket. It returns
+files to read (from step 1) and the rulings file, never with your own opinion of the ticket. It returns
 objections, each with its receipt and alternative, or none.
 
 | Question | Object when |
@@ -66,8 +78,8 @@ comments, linked issues, the repo's docs, the code, a command you run. A
 reversible choice nothing answers takes the simplest option, recorded under
 Decisions as a default.
 
-Gather evidence before any question reaches the user: read the callers, run
-the command, check the history (`git log`, the linked issues). A question
+Gather evidence before any question reaches the user: have a subagent read the
+callers, run the command, check the history (`git log`, the linked issues). A question
 arrives with what you checked and what you found. An objection whose receipt
 you cannot reproduce is dropped, not asked. So is one that contradicts an
 owner ruling.
@@ -102,7 +114,7 @@ questions with the reason; change it only after the user agrees.
 <screens, endpoints, commands or modules this ticket owns>
 
 ## Touches
-<files or directories the change will likely edit, from reading the code>
+<files or directories the change will likely edit, from the subagent's findings>
 
 ## Fit
 <existing code the change reuses or extends, the pattern it follows, and what it deletes, each with file:line>
