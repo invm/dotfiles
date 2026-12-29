@@ -56,6 +56,7 @@ CASES = {
         (bash("ls .env"), ALLOW),
         (bash("node --env-file=.env app.js"), ALLOW),
         (bash("grep -rn process.env src"), ALLOW),
+        (bash("rg 'process\\.env\\.NAME' src"), ALLOW),
         ({"file_path": "/tmp/a.md", "content": ".envrc not held back"}, ALLOW),
     ],
     "require-issue-label.sh": [

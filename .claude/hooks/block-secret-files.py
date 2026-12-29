@@ -4,7 +4,7 @@ import re
 import sys
 
 SECRET = re.compile(
-    r"(?<![\w.$])\.env(rc|\.(?!example\b|sample\b|template\b)[\w-]+)?(?![\w.])"
+    r"(?<![\w.$])(?<!process\\)\.env(rc|\.(?!example\b|sample\b|template\b)[\w-]+)?(?![\w.])"
     r"|\.npmrc|\.yarnrc|\.netrc|\.pypirc|\.pgpass|\.git-credentials"
     r"|\.aws/credentials|\.docker/config\.json|\.kube/config"
     r"|\bid_(rsa|ed25519|ecdsa)\b|\.pem\b|\.p12\b|credentials\.json|\.tfvars\b"
