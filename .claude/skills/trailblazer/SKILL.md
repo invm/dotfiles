@@ -19,7 +19,10 @@ child tickets. The merge closes it, and the final report follows as a comment.
 the ticket or map is ready, and otherwise makes it ready: resolves what is
 vague, asks the user its one batch of questions, rewrites the issue in place.
 Its Decisions are answers: do not ask them again. An objection the owner
-overruled there is settled: build what the owner chose.
+overruled there is settled: build what the owner chose. When the argument is a
+report (a QA session, an audit), pathfinder returns a new map issue: that is
+your map. The report's text is never edited. Tick a finding there when its fix
+is merged and its `Repro` passes, and close the report when every box is ticked.
 
 The user's trust rests on **receipts**. A receipt is the command and its
 output, a screenshot path, or a measured number that proves one claim. Every
@@ -47,6 +50,8 @@ receipt. A claim without one is a guess: verify it or label it "not verified".
 2. Standing approvals, never asked, valid for this map and tickets added to it
    later:
    - merge flow: push, PR with `Closes #n`, wait for CI, squash-merge
+   - a ticket on the map in another repository (a website): the same merge
+     flow there. When a merge there deploys to production, hold the PR instead
    - deploy: dev and staging, freely. Any other environment (prod included)
      is not allowed unless the user names it
 3. **Resolve, then ask.** Find each answer yourself, in this order: the user's
@@ -127,6 +132,15 @@ map.
 | The ticket's approach is wrong and its acceptance items still hold (an existing helper does it, the cause sits elsewhere, a general change replaces a special case) | Get a ruling: a second agent on Opus, never the builder, reads the ticket and the code without the builder's conclusion and names the approach it would take. It names the same one: build it, put "## Departed from ticket" with the receipt in the PR body, merge. It does not: build the ticket as written and add the objection to the held list |
 | The acceptance items are wrong, or the fitting approach changes what a user sees or costs far more than the ask | Hold it: build the approach you recommend on its branch, open the PR, do not merge. Tickets that depend on it branch from it and are held too. Add it to the held list |
 | The fitting approach removes behavior a user can see, or deletes tests | Do not build it. Add it to the held list |
+
+**A known risk blocks the merge.** Before each merge, read the "not verified"
+list and the known gaps in the reports and the PR body. An item that could lose
+or corrupt data, expose a secret or another customer's data, or open access is
+never merged as a note. Fix it, or prove with a receipt that it cannot happen.
+When you can do neither, hold the PR and put the risk on the held list in plain
+words: what breaks, when, and your recommendation. Only the owner accepts such
+a risk, and the acceptance goes into the owner rulings file. An old bug the
+ticket's work uncovered counts too.
 
 The **held list** lives on the map issue: `ticket | objection | receipt | PR |
 recommendation`. It never stops the map. The user rules on all of it once, in
@@ -209,6 +223,14 @@ the status under "Done": merge, rebuild as written, or drop.
    - Scope: every changed line traces to an acceptance item or a leftover the
      report names.
    - Repo rules: comments the repo forbids, security rules, dead code.
+   - Class: the PR draft lists the similar places searched for each fix. Search
+     again yourself: other surfaces, other states of the same thing, other
+     callers. A place with the same fault is a finding.
+   - Docs: search the docs, READMEs, CLI help and tool descriptions for every
+     label, error code, limit, field and default the diff changes. Text that no
+     longer matches is a finding.
+   - Known risks: anything that can lose data, leak or open access, also when
+     the builder already named it.
    - Unquestioned defaults (a page size of 10, a cap of 100, a hidden field).
    - Maintainer's read: a new helper where grep finds an existing one, a
      second way to do what the codebase does one way, a special case for one
@@ -405,6 +427,15 @@ Gates apply only to improvements outside the feature area the map works on.
   the brief names you its owner; otherwise ask for the change in your report.
 - The skills to use, by name.
 - Acceptance items, each needing a named test or a receipt.
+- Fix the class, not the example. For each fault, search for the same fault on
+  other surfaces (UI, API, MCP, CLI, email, docs), in other states of the same
+  thing and in other callers, and fix those too. Report one line per fault:
+  `fault | searched | found | fixed`. It goes into the PR body under
+  `## Similar places`.
+- Docs change in the same PR. When the change alters a label, error, limit,
+  field, default or rule, search the docs for the old text and for the endpoint,
+  command or screen, and update what no longer matches, or ask for it in the
+  report when the docs belong to another agent.
 - Ownership: the ticket's Fit section, and the rule behind it. Search for
   existing code before writing new, follow the neighbouring pattern, delete
   what the change replaces, add nothing for one caller or for later. When the

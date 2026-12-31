@@ -1,6 +1,6 @@
 ---
 name: pathfinder
-description: Makes any ticket ready for trailblazer. Takes an issue (vague, a single change, a checklist, or several changes in one) or a loose request, resolves what it leaves open, and rewrites it in place as a ready ticket, or as a map when it holds independent changes. Use before trailblazer on anything that is not already a ready ticket or map, or when the user says "pathfinder".
+description: Makes any ticket ready for trailblazer. Takes an issue (vague, a single change, a checklist, or several changes in one) or a loose request, resolves what it leaves open, and rewrites it in place as a ready ticket, or as a map when it holds independent changes. A report, such as a QA session, stays as it is and gets its own map issue. Use before trailblazer on anything that is not already a ready ticket or map, or when the user says "pathfinder".
 ---
 
 # Pathfinder
@@ -45,11 +45,15 @@ objections, each with its receipt and alternative, or none.
 |---|---|
 | Does it need to exist? | The code or a setting already does it, or the need is speculative |
 | Is it the root? | The ticket names a symptom and the cause sits elsewhere, or sibling code paths carry the same fault |
-| Is it the class? | Grep finds siblings of the fault: the same schema, message, check or label on other surfaces (UI, API, MCP, CLI, email, webhook). A UI-only fix for input an API also accepts is an objection by default |
+| Is it the class? | Grep finds siblings of the fault: the same schema, message, check or label on other surfaces (UI, API, MCP, CLI, email, webhook). A UI-only fix for input an API also accepts is an objection by default. Also the other states of the same thing: a gap reported for a cancelled run is checked for a running, queued and failed one |
 | Does it fit? | It adds a second way to do what the codebase already does one way, or a special case for one caller where a general change costs the same |
 | What does it leave behind? | It replaces code without deleting it, or adds a dependency, flag or abstraction with one user |
 
 Every sibling the grep finds becomes an acceptance item.
+
+In a report, ask "Is it the class?" for each finding on its own, and write the
+answer under its acceptance item: `Similar: <what was searched>, <what was
+found, or none>`. An item without that line is not ready.
 
 Object only when your alternative changes what gets built. An objection
 carries a receipt (`file:line` or a command with its output) and the
@@ -65,11 +69,29 @@ reuse, which pattern to follow) is not an objection: write it under Fit.
 |---|---|
 | One feature area (same screen, endpoint, command, or module), however many checkboxes | One ticket, one PR. Edit it in place. Keep it whole |
 | Changes in separate areas that can merge on their own | The issue becomes the map: goal, order, one child issue per area. Each child is a ready ticket |
+| A report: findings with evidence from a QA session or an audit | A new issue is the map, and links the report. See "Reports" |
 | A decision with nothing to build until the owner makes it | Not ready. Write the decision and its options on the issue, tell the user, stop |
 
 Split by area, never by size. A long checklist in one area stays one ticket.
 A map that already groups its items by area, each group naming its check: run
 the challenge and fill the missing sections only. Do not regroup.
+
+### Reports
+
+A report is a record, so its body stays as filed: its lanes, not-checked and
+dropped lists are what the next session starts from. Never turn it into the map
+and never edit its text. Only its checkboxes get ticked.
+
+- Create the map as a new issue that links the report, with one child issue per
+  area. Keep the report's own grouping.
+- Every open finding has one row on the map: `finding | child issue`. Findings
+  at the lowest severity, findings without a checkbox and findings filed in
+  another repository (a website) are included. A child for another repository
+  is created there.
+- The default fate is a fix. A finding you recommend not to fix goes to the
+  owner, all of them as one question, by id with the reason. On a yes, the
+  ruling goes into the owner rulings file, dated, with its source, and its box
+  is ticked. "Later" is not a fate.
 
 ## 4. Resolve
 
@@ -96,7 +118,7 @@ before marking it ready.
 
 ## 5. Write
 
-Edit the issue body in place. Keep the owner's own wording and checkboxes;
+Edit the issue body in place, except for a report (step 3). Keep the owner's own wording and checkboxes;
 sharpen them and add what is missing. When an answer you resolved makes one
 of their items wrong or moot, put the edit or deletion in your batch of
 questions with the reason; change it only after the user agrees.
